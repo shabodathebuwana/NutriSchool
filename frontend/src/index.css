@@ -1,0 +1,90 @@
+.dashboard-welcome p {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+.nutri-background {
+  background: linear-gradient(135deg, #E6F3E9, #FFF1D6) !important;
+  min-height: 100vh;
+}
+:root {
+  --primary-green: #176B45;
+  --dark-green: #104D33;
+  --light-green: #E6F3E9;
+  --yellow: #F4B942;
+  --orange: #F28C45;
+  --cream: #fff7ed;
+  --text-dark: #26352C;
+  --text-muted: #68766D;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: var(--cream);
+  color: var(--text-dark);
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--dark-green);
+  font-weight: 700;
+}
+
+p {
+  color: var(--text-muted);
+}
+
+.navbar {
+  background-color: var(--primary-green) !important;
+}
+
+.navbar-brand {
+  color: white !important;
+  font-weight: 700;
+}
+
+.nav-link {
+  color: #ffffff !important;
+}
+
+.nav-link:hover {
+  color: var(--yellow) !important;
+}
+
+.btn-success {
+  background-color: var(--primary-green);
+  border-color: var(--primary-green);
+}
+
+.btn-success:hover {
+  background-color: var(--dark-green);
+  border-color: var(--dark-green);
+}
+
+.btn-warning {
+  background-color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.card {
+  border-radius: 16px;
+  border: none;
+}
+
+.form-control {
+  border-radius: 10px;
+  padding: 11px;
+}
+
+.form-control:focus {
+  border-color: var(--primary-green);
+  box-shadow: 0 0 0 0.2rem rgba(23, 107, 69, 0.15);
+}
