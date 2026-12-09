@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import Navbar from '../components/Navbar';
+
 
 function MealRecords() {
   const [date, setDate] = useState('');
@@ -31,7 +31,7 @@ function MealRecords() {
 
   return (
     <>
-      <Navbar />
+      
 
       <div className="container-fluid nutri-background min-vh-100 p-4">
         <div className="container">

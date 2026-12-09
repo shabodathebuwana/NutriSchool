@@ -1,36 +1,70 @@
-.dashboard-welcome p {
-  color: #ffffff !important;
-  font-weight: 600;
-}
-.nutri-background {
-  background: linear-gradient(135deg, #E6F3E9, #FFF1D6) !important;
-  min-height: 100vh;
-}
+
+/* =========================================
+   NUTRISCHOOL - GLOBAL DESIGN
+========================================= */
+
 :root {
   --primary-green: #176B45;
   --dark-green: #104D33;
   --light-green: #E6F3E9;
   --yellow: #F4B942;
   --orange: #F28C45;
-  --cream: #fff7ed;
+  --cream: #FFF7ED;
   --text-dark: #26352C;
   --text-muted: #68766D;
+
+  --nutri-shadow: 0 12px 30px rgba(16, 77, 51, 0.12);
+  --nutri-shadow-hover: 0 20px 40px rgba(16, 77, 51, 0.19);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  min-height: 100%;
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
   font-family: 'Segoe UI', Arial, sans-serif;
-  background-color: var(--cream);
   color: var(--text-dark);
+  background: var(--light-green);
 }
 
 #root {
   min-height: 100vh;
-  width: 100%;
+  position: relative;
+}
+
+/* GLOBAL BACKGROUND */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    #E6F3E9,
+    #FFF7ED,
+    #D7EFDF
+  );
+  background-size: 300% 300%;
+  animation: globalGradient 15s ease infinite;
+}
+
+@keyframes globalGradient {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -42,49 +76,1052 @@ p {
   color: var(--text-muted);
 }
 
-.navbar {
-  background-color: var(--primary-green) !important;
+.nutri-background {
+  min-height: 100vh;
+  background: transparent !important;
 }
 
-.navbar-brand {
-  color: white !important;
-  font-weight: 700;
-}
+/* =========================================
+   GLOBAL BUTTONS
+========================================= */
 
-.nav-link {
-  color: #ffffff !important;
-}
-
-.nav-link:hover {
-  color: var(--yellow) !important;
+.btn {
+  border-radius: 11px !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
 }
 
 .btn-success {
-  background-color: var(--primary-green);
-  border-color: var(--primary-green);
+  background: linear-gradient(135deg, #176B45, #29945C) !important;
+  border: none !important;
+  box-shadow:
+    0 5px 0 #104D33,
+    0 8px 15px rgba(16, 77, 51, 0.16);
 }
 
 .btn-success:hover {
-  background-color: var(--dark-green);
-  border-color: var(--dark-green);
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 0 #104D33,
+    0 13px 22px rgba(16, 77, 51, 0.2);
 }
 
 .btn-warning {
-  background-color: var(--yellow);
+  background: var(--yellow);
   border-color: var(--yellow);
+  transition: all 0.3s ease;
 }
+
+.btn-warning:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+/* =========================================
+   GLOBAL CARDS
+========================================= */
 
 .card {
-  border-radius: 16px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: var(--nutri-shadow) !important;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 
-.form-control {
-  border-radius: 10px;
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--nutri-shadow-hover) !important;
+}
+
+/* =========================================
+   GLOBAL FORMS
+========================================= */
+
+.form-control,
+.form-select {
+  border-radius: 11px !important;
+  border: 1px solid #D6E5DA !important;
+  background-color: #FBFEFC !important;
   padding: 11px;
+  transition: all 0.3s ease !important;
 }
 
-.form-control:focus {
-  border-color: var(--primary-green);
-  box-shadow: 0 0 0 0.2rem rgba(23, 107, 69, 0.15);
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary-green) !important;
+  box-shadow: 0 0 0 4px rgba(23, 107, 69, 0.12) !important;
 }
+
+/* =========================================
+   GLOBAL TABLES
+========================================= */
+
+.table {
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.table thead th {
+  background: #E6F3E9 !important;
+  color: #104D33 !important;
+}
+
+.table tbody tr:hover {
+  background: #EDF8EF !important;
+}
+
+/* =========================================
+   NUTRISCHOOL DASHBOARD
+========================================= */
+
+.dashboard-page {
+  padding-bottom: 30px;
+}
+
+.dashboard-welcome p {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.dashboard-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 42px;
+  border-radius: 25px;
+  color: white;
+  background: linear-gradient(120deg, #104D33, #218052, #29945C);
+  box-shadow: 0 15px 35px rgba(16, 77, 51, 0.22);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.dashboard-hero:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 40px rgba(16, 77, 51, 0.25);
+}
+
+.dashboard-hero h1 {
+  color: white;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  margin: 15px 0;
+}
+
+.dashboard-hero p {
+  color: #e5f5e9;
+  font-size: 16px;
+  margin-bottom: 0;
+}
+
+.dashboard-label {
+  color: #d6f2df;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.dashboard-hero-icon {
+  font-size: 85px;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.2));
+  transition: transform 0.5s ease;
+}
+
+.dashboard-hero:hover .dashboard-hero-icon {
+  transform: rotate(-12deg) scale(1.1);
+}
+
+.dashboard-section-heading h3 {
+  color: #104D33;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.dashboard-section-heading p {
+  color: #68766D;
+  margin-bottom: 0;
+}
+
+.dashboard-card {
+  min-height: 300px;
+  height: 100%;
+  padding: 27px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--nutri-shadow);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  animation: dashboardCardEnter 0.7s ease both;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-9px) scale(1.015);
+  box-shadow: var(--nutri-shadow-hover);
+}
+
+.dashboard-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.dashboard-icon {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  font-size: 32px;
+  box-shadow:
+    inset 0 3px 8px rgba(255, 255, 255, 0.7),
+    0 7px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.35s ease;
+}
+
+.dashboard-card:hover .dashboard-icon {
+  transform: translateY(-5px) rotate(5deg);
+}
+
+.dashboard-green .dashboard-icon {
+  background: #DDF2E3;
+}
+
+.dashboard-blue .dashboard-icon {
+  background: #E0EDFF;
+}
+
+.dashboard-orange .dashboard-icon {
+  background: #FFF0D8;
+}
+
+.dashboard-card-number {
+  color: #B5C7BA;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.dashboard-category {
+  color: #29945C;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.dashboard-card h4 {
+  color: #164D35;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.dashboard-card p {
+  color: #68766D;
+  line-height: 1.7;
+  font-size: 14px;
+  flex-grow: 1;
+}
+
+.dashboard-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: none;
+  border-radius: 11px;
+  padding: 12px 16px;
+  color: white;
+  background: linear-gradient(110deg, #176B45, #29945C);
+  font-weight: 700;
+  box-shadow: 0 5px 0 #104D33;
+  transition: all 0.3s ease;
+}
+
+.dashboard-action:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 #104D33;
+}
+
+.dashboard-action span {
+  font-size: 21px;
+  transition: transform 0.3s ease;
+}
+
+.dashboard-action:hover span {
+  transform: translateX(5px);
+}
+
+.dashboard-about {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 27px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--nutri-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dashboard-about:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--nutri-shadow-hover);
+}
+
+.about-icon {
+  min-width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 17px;
+  background: #E2F3E7;
+  font-size: 30px;
+}
+
+.dashboard-about h4 {
+  color: #176B45;
+  font-weight: 800;
+}
+
+.dashboard-about p {
+  color: #68766D;
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+
+.dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 35px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(23, 107, 69, 0.12);
+  color: #718477;
+  font-size: 13px;
+}
+
+.dashboard-footer span:first-child {
+  color: #176B45;
+  font-weight: 800;
+}
+
+@keyframes dashboardCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   NUTRISCHOOL LOGIN PAGE
+========================================= */
+
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    #E5F5E9,
+    #F5F9ED,
+    #FFF5DF
+  );
+  background-size: 300% 300%;
+  animation: loginBackground 14s ease infinite;
+}
+
+@keyframes loginBackground {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.login-layout {
+  width: 100%;
+  max-width: 1450px;
+  min-height: 720px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 25px 70px rgba(36, 95, 59, 0.13);
+}
+
+/* LEFT PHOTO AREA */
+
+.login-visual {
+  min-width: 0;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(145deg, #D9EFDF, #EEF7E9);
+}
+
+.login-photo-wrapper {
+  position: relative;
+  width: 100%;
+  height: 550px;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 25px 45px rgba(25, 75, 45, 0.2);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.login-photo-wrapper:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 32px 55px rgba(25, 75, 45, 0.22);
+}
+
+.login-main-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 30px;
+  display: block;
+}
+
+/* LIGHTER OVERLAY: KEEP STUDENTS CLEAR */
+
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 30px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(8, 43, 29, 0.10),
+    rgba(8, 43, 29, 0.02)
+  );
+}
+
+/* =========================================
+   SMALL FLOATING MESSAGE BOX
+========================================= */
+
+.photo-caption.floating-hero-box {
+  position: absolute;
+  left: 4%;
+  bottom: 5%;
+  width: 285px;
+  max-width: 43%;
+  padding: 15px 18px;
+
+  background: rgba(255, 255, 245, 0.91);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+
+  box-shadow: 0 10px 25px rgba(20, 70, 45, 0.15);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  animation: breathingBox 5s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes breathingBox {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* MESSAGE LABEL */
+
+.floating-hero-box .caption-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #176B45;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  margin-bottom: 8px;
+}
+
+.floating-hero-box .caption-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #E49A32;
+  box-shadow: 0 0 8px rgba(228, 154, 50, 0.5);
+}
+
+/* MESSAGE HEADING */
+
+.floating-hero-box h2 {
+  color: #176B45;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 5px 0 9px;
+}
+
+.floating-hero-box h2 span {
+  color: #D58B2B;
+}
+
+/* DECORATIVE DIVIDER */
+
+.floating-hero-box .hero-divider {
+  width: 42px;
+  height: 3px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #176B45, #F4B942);
+  margin: 8px 0;
+}
+
+/* MESSAGE DESCRIPTION */
+
+.floating-hero-box p {
+  color: #45634F;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* TEXT BELOW PHOTO */
+
+.visual-bottom-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+  color: #32744B;
+  font-weight: 700;
+}
+
+.visual-bottom-text p {
+  color: #32744B;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* =========================================
+   RIGHT LOGIN AREA
+========================================= */
+
+.login-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 38px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  box-shadow: 0 18px 45px rgba(37, 87, 54, 0.12);
+  animation: loginAppear 0.8s ease both;
+}
+
+@keyframes loginAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* NUTRISCHOOL BRAND */
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* RED APPLE LOGO */
+
+.apple-brand-icon {
+  font-size: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 5px 5px rgba(20, 70, 45, 0.15));
+}
+
+/* Keep this class if another page uses the N icon */
+
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: white;
+  background: linear-gradient(135deg, #176B45, #2DA36B);
+  border-radius: 15px;
+  box-shadow: 0 7px 18px rgba(23, 107, 69, 0.2);
+}
+
+.login-brand h1 {
+  font-size: 34px;
+  font-weight: 900;
+  color: #176B45;
+  margin: 0;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: #819087;
+  font-size: 12px;
+  margin-top: 10px;
+  margin-bottom: 35px;
+}
+
+/* LOGIN HEADING */
+
+.login-heading {
+  margin-bottom: 28px;
+}
+
+.welcome-tag {
+  display: inline-block;
+  color: #258452;
+  background: #E8F6EC;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.login-heading h2 {
+  color: #244B35;
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 20px;
+  margin-bottom: 9px;
+}
+
+.login-heading p {
+  color: #8A968D;
+  font-size: 13px;
+}
+
+/* LOGIN INPUT FIELDS */
+
+.login-field {
+  margin-bottom: 22px;
+}
+
+.login-field label {
+  display: block;
+  font-weight: 700;
+  color: #385644;
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+
+.login-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #DCE9DF;
+  border-radius: 13px;
+  padding: 0 14px;
+  height: 55px;
+  background: #FAFFFB;
+  transition: all 0.3s ease;
+}
+
+.login-input-wrapper:focus-within {
+  border-color: #25965D;
+  box-shadow: 0 0 0 4px rgba(37, 150, 93, 0.1);
+  background: white;
+}
+
+.login-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #31513C;
+  font-size: 13px;
+}
+
+.login-input-wrapper input::placeholder {
+  color: #A0AFA4;
+}
+
+.password-toggle {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #21844E;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* LOGIN BUTTON */
+
+.login-submit {
+  width: 100%;
+  height: 55px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #16834D, #31A66B);
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 8px;
+  box-shadow: 0 9px 20px rgba(24, 131, 77, 0.24);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 25px rgba(24, 131, 77, 0.3);
+}
+
+.login-submit:active {
+  transform: scale(0.98);
+}
+
+.login-submit span {
+  font-size: 21px;
+}
+
+/* LOGIN FOOTER */
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid #EDF2EE;
+  margin-top: 30px;
+  padding-top: 20px;
+}
+
+.login-footer p {
+  font-size: 11px;
+  color: #849187;
+  margin: 0;
+}
+
+.copyright {
+  font-size: 11px;
+  color: #89958C;
+  margin-top: 25px;
+  text-align: center;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-layout {
+    grid-template-columns: 1fr 1fr;
+    min-height: 650px;
+  }
+
+  .login-visual,
+  .login-content {
+    padding: 24px;
+  }
+
+  .login-card {
+    padding: 28px;
+  }
+
+  .login-photo-wrapper {
+    height: 480px;
+  }
+
+  .photo-caption.floating-hero-box {
+    width: 260px;
+    max-width: 55%;
+    padding: 13px 15px;
+  }
+
+  .floating-hero-box h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 750px) {
+  .login-page {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .login-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    border-radius: 22px;
+  }
+
+  .login-visual {
+    padding: 18px;
+  }
+
+  .login-photo-wrapper {
+    height: 400px;
+  }
+
+  .photo-caption.floating-hero-box {
+    left: 4%;
+    bottom: 4%;
+    width: 260px;
+    max-width: 72%;
+    padding: 13px 15px;
+  }
+
+  .floating-hero-box h2 {
+    font-size: 20px;
+  }
+
+  .floating-hero-box p {
+    font-size: 11px;
+  }
+
+  .visual-bottom-text {
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  .login-content {
+    padding: 20px;
+  }
+
+  .login-card {
+    padding: 27px 22px;
+  }
+}
+
+@media (max-width: 400px) {
+  .login-photo-wrapper {
+    height: 360px;
+  }
+
+  .photo-caption.floating-hero-box {
+    width: 235px;
+    max-width: 78%;
+    padding: 11px 13px;
+  }
+
+  .floating-hero-box h2 {
+    font-size: 18px;
+  }
+
+  .floating-hero-box .caption-label {
+    font-size: 8px;
+  }
+
+  .floating-hero-box p {
+    font-size: 10px;
+  }
+
+  .apple-brand-icon {
+    font-size: 35px;
+  }
+
+  .login-brand h1 {
+    font-size: 29px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================
+   NUTRISCHOOL - PREMIUM FLOATING BOX
+===================================== */
+
+.photo-caption.floating-hero-box {
+  width: 290px;
+  max-width: 38%;
+  padding: 14px 18px;
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+
+  box-shadow:
+    0 12px 35px rgba(20, 70, 45, 0.16),
+    0 4px 12px rgba(20, 70, 45, 0.08);
+
+  animation: breathingBox 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Smaller, balanced typography */
+
+.floating-hero-box h2 {
+  font-size: 23px;
+  line-height: 1.2;
+  margin: 10px 0;
+  letter-spacing: -0.5px;
+}
+
+.floating-hero-box p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.floating-hero-box .hero-label {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+}
+
+/* Faster, smooth floating movement */
+
+@keyframes breathingBox {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-11px);
+  }
+}
+
+/* Mobile adjustment */
+
+@media (max-width: 768px) {
+  .photo-caption.floating-hero-box {
+    width: 250px;
+    max-width: 72%;
+    padding: 12px 15px;
+  }
+
+  .floating-hero-box h2 {
+    font-size: 19px;
+  }
+}
+
+/* ==========================================
+   NUTRISCHOOL - ADVANCED LOGIN VISUAL DESIGN
+========================================== */
+
+/* Classroom photo frame */
+.login-photo-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  isolation: isolate;
+  box-shadow:
+    0 25px 55px rgba(22, 75, 48, 0.18),
+    0 8px 20px rgba(22, 75, 48, 0.08);
+}
+
+/* Enhance classroom photograph */
+.login-main-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+
+  filter: brightness(1.04) contrast(1.06) saturate(1.08);
+
+  transition: transform 1.2s ease,
+              filter 1.2s ease;
+}
+
+/* Gentle photo zoom */
+.login-photo-wrapper:hover .login-main-photo {
+  transform: scale(1.035);
+  filter: brightness(1.06) contrast(1.08) saturate(1.12);
+}
+
+/* Soft cinematic photo overlay */
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(13, 58, 38, 0.10),
+    transparent 45%,
+    rgba(13, 58, 38, 0.08)
+  );
+}
+
+.login-error {
+  background: #fff0ef;
+  color: #c0392b;
+  border: 1px solid #f3c5c1;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+

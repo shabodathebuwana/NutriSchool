@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import Navbar from '../components/Navbar';
+
 
 function SchoolSettings() {
   const [school, setSchool] = useState({
@@ -31,7 +31,7 @@ function SchoolSettings() {
 
   return (
     <>
-      <Navbar />
+      
 
       <div className="container-fluid nutri-background min-vh-100 p-4">
         <div className="container">

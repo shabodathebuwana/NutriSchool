@@ -6,6 +6,7 @@ import session from 'express-session';
 import MongoStore from 'connect-mongo';
 
 import connectDB from './config/db.js';
+
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import schoolRoutes from './routes/schoolRoutes.js';
@@ -16,18 +17,52 @@ import commentRoutes from './routes/commentRoutes.js';
 import nutritionRoutes from './routes/nutritionRoutes.js';
 import monthlyReportRoutes from './routes/monthlyReportRoutes.js';
 
-
-
 dotenv.config();
 
 const app = express();
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Trust Vercel's proxy
+app.set('trust proxy', 1);
+
+// Allowed frontend addresses
+const allowedOrigins = [
+  'http://localhost:5173',
+  ...(process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean),
+];
+
+// CORS configuration
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('Origin not allowed by CORS'));
+  },
   credentials: true,
 }));
 
 app.use(express.json());
+
+// Connect to MongoDB before handling API requests
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('Database connection error:', error.message);
+
+    return res.status(503).json({
+      success: false,
+      message: 'Database connection unavailable. Please try again.',
+    });
+  }
+});
 
 // Session configuration
 app.use(session({
@@ -44,8 +79,8 @@ app.use(session({
 
   cookie: {
     httpOnly: true,
-    secure: false,
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     maxAge: 24 * 60 * 60 * 1000,
   },
 }));
@@ -74,20 +109,16 @@ app.use('/api/comments', commentRoutes);
 app.use('/api/nutrition', nutritionRoutes);
 app.use('/api/monthly-reports', monthlyReportRoutes);
 
+// Export Express app for Vercel
+export default app;
 
-const PORT = process.env.PORT || 5000;
-
-const startServer = async () => {
-  await connectDB();
+// Start local server during development only
+if (!isProduction) {
+  const PORT = process.env.PORT || 5000;
 
   app.listen(PORT, () => {
     console.log(
       `NutriSchool backend running on http://localhost:${PORT}`
     );
   });
-};
-
-startServer();
-
-
-
+}

@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import Navbar from '../components/Navbar';
+
 
 // DEMO USER
 // Change the role manually to test different users.
@@ -190,7 +190,7 @@ function CommentsSuggestions() {
   return (
     <>
       {/* Navigation bar */}
-      <Navbar />
+      
 
       <div className="container py-4">
 

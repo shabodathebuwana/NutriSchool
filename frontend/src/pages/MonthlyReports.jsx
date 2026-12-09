@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import Navbar from '../components/Navbar';
+
 
 function MonthlyReports() {
   const [month, setMonth] = useState('2026-11');
@@ -8,7 +8,7 @@ function MonthlyReports() {
   const [showReport, setShowReport] = useState(false);
   const [schoolDays, setSchoolDays] = useState('20');
 
-  // Sample daily meal records for frontend testing
+  // Sample records for frontend testing
   const mealRecords = [
     {
       date: '2026-11-02',
@@ -78,12 +78,9 @@ function MonthlyReports() {
     }
   ];
 
-  // Get records for selected grade and month
+  // Filter records
   const filteredRecords = mealRecords.filter((item) => {
-    return (
-      item.grade === grade &&
-      item.date.startsWith(month)
-    );
+    return item.grade === grade && item.date.startsWith(month);
   });
 
   // Calculate totals
@@ -98,47 +95,118 @@ function MonthlyReports() {
   const totalMeals = totalBoys + totalGirls;
 
   const regularMeals = filteredRecords.filter(
-    item => item.type === 'Regular'
+    (item) => item.type === 'Regular'
   ).length;
 
   const alternativeMeals = filteredRecords.filter(
-    item => item.type === 'Alternative'
+    (item) => item.type === 'Alternative'
   ).length;
 
+  // Generate report
   const handleGenerate = (e) => {
     e.preventDefault();
 
-    if (!grade || !month) {
-      alert('Please select month and grade.');
+    if (!grade || !month || schoolDays === '') {
+      alert('Please complete all report details.');
       return;
     }
 
     setShowReport(true);
   };
 
-  const handlePrint = () => {
+  // Print or save as PDF
+  const handleDownloadPDF = () => {
     window.print();
   };
 
+  // Display month in a readable format
+  const formattedMonth = month
+    ? new Date(`${month}-01T00:00:00`).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric'
+      })
+    : '';
+
   return (
     <>
-      <Navbar />
+      <style>{`
+        @media print {
+          @page {
+            size: A4 landscape;
+            margin: 12mm;
+          }
+
+          body {
+            background: white !important;
+            color: #222 !important;
+          }
+
+          .navbar,
+          .no-print {
+            display: none !important;
+          }
+
+          .nutri-background {
+            background: white !important;
+            padding: 0 !important;
+            min-height: auto !important;
+          }
+
+          .report-print-area {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
+          .report-print-area .card {
+            box-shadow: none !important;
+            break-inside: avoid;
+            border: 1px solid #ddd !important;
+          }
+
+          .report-print-area h2,
+          .report-print-area h4,
+          .report-print-area h5 {
+            color: #176B45 !important;
+          }
+
+          .report-print-area .table {
+            font-size: 10px !important;
+          }
+
+          .report-print-area .table-responsive {
+            overflow: visible !important;
+          }
+
+          .report-print-area table {
+            width: 100% !important;
+          }
+
+          .report-print-area tr {
+            break-inside: avoid;
+          }
+        }
+      `}</style>
+
+      
 
       <div className="container-fluid nutri-background min-vh-100 p-4">
         <div className="container">
 
-          {/* Heading */}
-          <div className="mb-4">
+          {/* Page Heading */}
+          <div className="mb-4 no-print">
             <h2 className="fw-bold text-success">
               Monthly Meal Reports
             </h2>
+
             <p className="text-secondary">
               Generate a separate monthly report for each grade.
             </p>
           </div>
 
-          {/* Selection Form */}
-          <div className="card shadow-sm rounded-4 p-4 mb-4">
+          {/* Report Selection Form */}
+          <div className="card shadow-sm rounded-4 p-4 mb-4 no-print">
             <h5 className="fw-bold text-success mb-3">
               Select Report Details
             </h5>
@@ -205,7 +273,7 @@ function MonthlyReports() {
 
               <button
                 type="submit"
-                className="btn btn-success px-4 mt-4"
+                className="btn btn-success px-4 mt-4 shadow"
               >
                 Generate Report
               </button>
@@ -214,22 +282,30 @@ function MonthlyReports() {
 
           {/* Generated Report */}
           {showReport && (
-            <>
+            <div className="report-print-area">
+
+              {/* Report Header */}
               <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
-                  <h4 className="fw-bold text-success">
-                    {grade} Monthly Report
+                  <h2 className="fw-bold text-success">
+                    🍎 NutriSchool
+                  </h2>
+
+                  <h4 className="fw-bold text-success mt-3">
+                    {grade} Monthly Meal Report
                   </h4>
+
                   <p className="text-secondary mb-0">
-                    Report for {month}
+                    Report Period: {formattedMonth}
                   </p>
                 </div>
 
                 <button
-                  className="btn btn-success px-4"
-                  onClick={handlePrint}
+                  type="button"
+                  className="btn btn-danger px-4 shadow no-print"
+                  onClick={handleDownloadPDF}
                 >
-                  Print / Save PDF
+                  📄 Download PDF
                 </button>
               </div>
 
@@ -284,6 +360,7 @@ function MonthlyReports() {
 
               {/* Meal Summary */}
               <div className="row g-3 mb-4">
+
                 <div className="col-md-6">
                   <div className="card shadow-sm rounded-4 p-4">
                     <p className="text-secondary mb-1">
@@ -305,10 +382,12 @@ function MonthlyReports() {
                     </h3>
                   </div>
                 </div>
+
               </div>
 
               {/* Daily Meal Details */}
               <div className="card shadow-sm rounded-4 p-4 mb-4">
+
                 <h5 className="fw-bold text-success mb-3">
                   Daily Meal Details - {grade}
                 </h5>
@@ -339,15 +418,19 @@ function MonthlyReports() {
                             <td className="fw-bold">
                               {item.boys + item.girls}
                             </td>
+
                             <td>
-                              <span className={`badge ${
-                                item.type === 'Regular'
-                                  ? 'bg-success'
-                                  : 'bg-warning text-dark'
-                              }`}>
+                              <span
+                                className={`badge ${
+                                  item.type === 'Regular'
+                                    ? 'bg-success'
+                                    : 'bg-warning text-dark'
+                                }`}
+                              >
                                 {item.type}
                               </span>
                             </td>
+
                             <td>{item.rice}</td>
                             <td>{item.foods}</td>
                             <td>{item.supplier}</td>
@@ -355,7 +438,6 @@ function MonthlyReports() {
                           </tr>
                         ))}
                       </tbody>
-
                     </table>
                   </div>
                 ) : (
@@ -363,10 +445,12 @@ function MonthlyReports() {
                     No meal records found for this grade and month.
                   </div>
                 )}
+
               </div>
 
-              {/* Report Footer */}
+              {/* Report Summary */}
               <div className="card shadow-sm rounded-4 p-4">
+
                 <h5 className="fw-bold text-success mb-3">
                   Report Summary
                 </h5>
@@ -376,7 +460,7 @@ function MonthlyReports() {
                 </p>
 
                 <p>
-                  <strong>Month:</strong> {month}
+                  <strong>Month:</strong> {formattedMonth}
                 </p>
 
                 <p>
@@ -390,13 +474,14 @@ function MonthlyReports() {
                 <p className="mb-0">
                   <strong>Meal Records:</strong> {filteredRecords.length}
                 </p>
+
               </div>
 
               <p className="text-secondary small mt-3">
-                Note: This page currently uses sample records for testing.
-                Actual records will be loaded from the database after backend integration.
+                This report currently uses sample records for frontend testing.
               </p>
-            </>
+
+            </div>
           )}
 
         </div>
@@ -406,5 +491,3 @@ function MonthlyReports() {
 }
 
 export default MonthlyReports;
-
-

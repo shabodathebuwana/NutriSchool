@@ -1,106 +1,213 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import API from '../services/api';
 
 function Login() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
+    setError('');
+
     if (!email.trim() || !password.trim()) {
-      alert('Please enter your email and password.');
+      setError('Please enter your email and password.');
       return;
     }
 
-    // Temporary login navigation for frontend testing
-    navigate('/dashboard');
+    try {
+      setLoading(true);
+
+      const response = await API.post('/auth/login', {
+        email: email.trim(),
+        password,
+      });
+
+      if (response.data.success) {
+        // Login successful - backend session is created
+        navigate('/dashboard');
+      } else {
+        setError(response.data.message || 'Login failed.');
+      }
+
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to connect to the server. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="container-fluid min-vh-100">
-      <div className="row min-vh-100">
+    <div className="login-page">
+      <div className="login-layout">
 
-        {/* Classroom image */}
-        <div className="col-lg-7 p-0">
-          <img
-            src="/nutrischool-classroom.jpeg"
-            alt="Children enjoying school meals"
-            className="w-100 h-100"
-            style={{
-              objectFit: 'cover',
-              minHeight: '400px'
-            }}
-          />
+        {/* LEFT SIDE - HOME PAGE */}
+        <div className="login-visual">
+
+          <div className="login-photo-wrapper">
+
+            <img
+              src="/nutrischool-classroom.jpeg"
+              alt="Students in a classroom"
+              className="login-main-photo"
+            />
+
+            <div className="photo-overlay"></div>
+
+            {/* FLOATING MESSAGE BOX */}
+            <div className="photo-caption floating-hero-box">
+
+              <span className="caption-label">
+                <span className="caption-dot"></span>
+                NOURISHING YOUNG MINDS
+              </span>
+
+              <h2>
+                Healthy Meals.
+                <br />
+                <span>Brighter Futures.</span>
+              </h2>
+
+              <div className="hero-divider"></div>
+
+              <p>
+                Every nutritious meal is a step towards
+                stronger, happier and healthier students.
+              </p>
+
+            </div>
+
+          </div>
+
+          <div className="visual-bottom-text">
+            <p>Every healthy meal makes a difference.</p>
+          </div>
+
         </div>
 
-        {/* Login form */}
-        <div className="col-lg-5 d-flex align-items-center justify-content-center bg-light p-4">
-          <div className="w-100" style={{ maxWidth: '400px' }}>
+        {/* RIGHT SIDE - LOGIN */}
+        <div className="login-content">
 
-            <h1 className="text-success fw-bold text-center">
-              🍎 NutriSchool
-            </h1>
+          <div className="login-card">
 
-            <p className="text-secondary text-center mb-5">
+            <div className="login-brand">
+              <span className="apple-brand-icon">🍎</span>
+              <h1>NutriSchool</h1>
+            </div>
+
+            <p className="login-subtitle">
               School Meal Programme Management System
             </p>
 
-            <h3 className="fw-bold">Welcome Back!</h3>
+            <div className="login-heading">
 
-            <p className="text-secondary mb-4">
-              Please login to your account.
-            </p>
+              <span className="welcome-tag">
+                WELCOME BACK
+              </span>
+
+              <h2>Login to your account</h2>
+
+              <p>
+                Please enter your account details to continue.
+              </p>
+
+            </div>
 
             <form onSubmit={handleLogin}>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">
-                  Email Address
-                </label>
+              {/* EMAIL */}
+              <div className="login-field">
 
-                <input
-                  type="email"
-                  className="form-control form-control-lg"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
+                <label>Email Address</label>
+
+                <div className="login-input-wrapper">
+
+                  <input
+                    type="email"
+                    placeholder="Enter your email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    disabled={loading}
+                  />
+
+                </div>
+
               </div>
 
-              <div className="mb-4">
-                <label className="form-label fw-semibold">
-                  Password
-                </label>
+              {/* PASSWORD */}
+              <div className="login-field">
 
-                <input
-                  type="password"
-                  className="form-control form-control-lg"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <label>Password</label>
+
+                <div className="login-input-wrapper">
+
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    disabled={loading}
+                  />
+
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    disabled={loading}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+
+                </div>
+
               </div>
 
+              {/* ERROR MESSAGE */}
+              {error && (
+                <div
+                  className="login-error"
+                  role="alert"
+                >
+                  {error}
+                </div>
+              )}
+
+              {/* LOGIN BUTTON */}
               <button
                 type="submit"
-                className="btn btn-success btn-lg w-100"
+                className="login-submit"
+                disabled={loading}
               >
-                Login
+                {loading ? 'Signing in...' : 'Login to NutriSchool'}
+                {!loading && <span>→</span>}
               </button>
 
             </form>
 
-            <p className="text-center text-secondary mt-4 small">
-              © 2026 NutriSchool. All rights reserved.
-            </p>
+            <div className="login-footer">
+              <p>
+                Promoting healthy meals for healthier students.
+              </p>
+            </div>
 
           </div>
+
+          <p className="copyright">
+            © 2026 NutriSchool. All rights reserved.
+          </p>
+
         </div>
 
       </div>
@@ -109,4 +216,3 @@ function Login() {
 }
 
 export default Login;
-
