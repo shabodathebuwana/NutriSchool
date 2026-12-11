@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: 'https://nutri-school-eta.vercel.app/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -10,3 +10,4 @@ const API = axios.create({
 });
 
 export default API;
+
