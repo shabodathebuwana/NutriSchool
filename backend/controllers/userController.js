@@ -216,3 +216,27 @@ export const updateUserStatus = async (req, res) => {
     });
   }
 };
+// GET ACTIVE SUPPLIERS FOR MEAL MENU
+export const getActiveSuppliers = async (req, res) => {
+  try {
+    const suppliers = await User.find({
+      role: 'supplier',
+      isActive: true,
+    })
+      .select('name')
+      .sort({ name: 1 });
+
+    return res.status(200).json({
+      success: true,
+      count: suppliers.length,
+      suppliers,
+    });
+  } catch (error) {
+    console.error('Get suppliers error:', error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to retrieve suppliers.',
+    });
+  }
+};

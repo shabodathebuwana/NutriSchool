@@ -6,6 +6,7 @@ import {
   getUsers,
   updateUser,
   updateUserStatus,
+  getActiveSuppliers,
 } from '../controllers/userController.js';
 
 import {
@@ -14,6 +15,14 @@ import {
 } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
+
+// Teachers can view active suppliers for meal menus
+router.get(
+  '/suppliers',
+  requireAuth,
+  requireRole('teacher'),
+  getActiveSuppliers
+);
 
 // Admin creates users
 router.post(
