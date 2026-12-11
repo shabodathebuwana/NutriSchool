@@ -4,7 +4,7 @@ import User from '../models/User.js';
 // Admin creates a new user
 export const createUser = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, phone, role } = req.body;
 
     const allowedRoles = [
       'principal',
@@ -52,6 +52,7 @@ export const createUser = async (req, res) => {
       name: name.trim(),
       email: normalizedEmail,
       password,
+      phone: phone || '',
       role,
     });
 
@@ -62,6 +63,7 @@ export const createUser = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
         isActive: user.isActive,
       },
@@ -73,6 +75,8 @@ export const createUser = async (req, res) => {
         message: 'This email address is already registered.',
       });
     }
+
+    console.error('Create user error:', error.message);
 
     return res.status(500).json({
       success: false,
@@ -94,6 +98,8 @@ export const getUsers = async (req, res) => {
       users,
     });
   } catch (error) {
+    console.error('Get users error:', error.message);
+
     return res.status(500).json({
       success: false,
       message: 'Unable to retrieve users.',

@@ -24,6 +24,12 @@ const userSchema = new mongoose.Schema(
       minlength: 8,
     },
 
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
     role: {
       type: String,
       required: true,
