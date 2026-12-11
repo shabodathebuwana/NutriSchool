@@ -4,6 +4,7 @@ import express from 'express';
 import {
   createUser,
   getUsers,
+  updateUser,
 } from '../controllers/userController.js';
 
 import {
@@ -21,12 +22,20 @@ router.post(
   createUser
 );
 
-// Only Admin can view all users
+// Only Admin can view users
 router.get(
   '/',
   requireAuth,
   requireRole('admin'),
   getUsers
+);
+
+// Only Admin can edit users
+router.put(
+  '/:id',
+  requireAuth,
+  requireRole('admin'),
+  updateUser
 );
 
 export default router;

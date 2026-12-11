@@ -1,18 +1,19 @@
 
 import User from '../models/User.js';
 
+// Allowed roles for non-admin accounts
+const allowedRoles = [
+  'principal',
+  'teacher',
+  'nutrition_officer',
+  'parent',
+  'supplier',
+];
+
 // Admin creates a new user
 export const createUser = async (req, res) => {
   try {
     const { name, email, password, phone, role } = req.body;
-
-    const allowedRoles = [
-      'principal',
-      'teacher',
-      'nutrition_officer',
-      'parent',
-      'supplier',
-    ];
 
     if (!name || !email || !password || !role) {
       return res.status(400).json({
@@ -31,7 +32,7 @@ export const createUser = async (req, res) => {
     if (!allowedRoles.includes(role)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid role. Admin accounts cannot be created here.',
+        message: 'Invalid role.',
       });
     }
 
@@ -69,13 +70,6 @@ export const createUser = async (req, res) => {
       },
     });
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: 'This email address is already registered.',
-      });
-    }
-
     console.error('Create user error:', error.message);
 
     return res.status(500).json({
@@ -103,6 +97,76 @@ export const getUsers = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Unable to retrieve users.',
+    });
+  }
+};
+
+// Admin edits an existing user
+export const updateUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, phone, role } = req.body;
+
+    if (!name || !email || !role) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email and role are required.',
+      });
+    }
+
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid role.',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingEmail = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: id },
+    });
+
+    if (existingEmail) {
+      return res.status(409).json({
+        success: false,
+        message: 'This email address is already registered.',
+      });
+    }
+
+    const user = await User.findOneAndUpdate(
+      { _id: id, role: { $ne: 'admin' } },
+      {
+        name: name.trim(),
+        email: normalizedEmail,
+        phone: phone || '',
+        role,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select('-password');
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found or cannot be edited.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'User updated successfully.',
+      user,
+    });
+  } catch (error) {
+    console.error('Update user error:', error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to update user.',
     });
   }
 };
