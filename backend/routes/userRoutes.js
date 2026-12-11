@@ -5,6 +5,7 @@ import {
   createUser,
   getUsers,
   updateUser,
+  updateUserStatus,
 } from '../controllers/userController.js';
 
 import {
@@ -14,7 +15,7 @@ import {
 
 const router = express.Router();
 
-// Only Admin can create users
+// Admin creates users
 router.post(
   '/',
   requireAuth,
@@ -22,7 +23,7 @@ router.post(
   createUser
 );
 
-// Only Admin can view users
+// Admin views all users
 router.get(
   '/',
   requireAuth,
@@ -30,12 +31,20 @@ router.get(
   getUsers
 );
 
-// Only Admin can edit users
+// Admin edits users
 router.put(
   '/:id',
   requireAuth,
   requireRole('admin'),
   updateUser
+);
+
+// Admin activates or deactivates users
+router.patch(
+  '/:id/status',
+  requireAuth,
+  requireRole('admin'),
+  updateUserStatus
 );
 
 export default router;

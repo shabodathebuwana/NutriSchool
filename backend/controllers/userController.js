@@ -170,3 +170,49 @@ export const updateUser = async (req, res) => {
     });
   }
 };
+
+// Admin activates or deactivates a user
+export const updateUserStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+
+    if (typeof isActive !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid account status.',
+      });
+    }
+
+    const user = await User.findOneAndUpdate(
+      { _id: id, role: { $ne: 'admin' } },
+      { isActive },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select('-password');
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found or cannot be changed.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: isActive
+        ? 'User account activated successfully.'
+        : 'User account deactivated successfully.',
+      user,
+    });
+  } catch (error) {
+    console.error('Update user status error:', error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to update user status.',
+    });
+  }
+};
