@@ -1,3 +1,4 @@
+
 import PDFDocument from 'pdfkit';
 import School from '../models/School.js';
 import mongoose from 'mongoose';
@@ -166,7 +167,6 @@ export const getMonthlyReports = async (req, res) => {
       filter.grade = req.query.grade;
     }
 
-    // Suppliers can only see reports shared with them
     if (req.user.role === 'supplier') {
       filter.sharedWithSuppliers = req.user._id;
     }
@@ -194,6 +194,7 @@ export const getMonthlyReports = async (req, res) => {
 };
 
 
+// Approve monthly report
 export const approveMonthlyReport = async (req, res) => {
   try {
     const { id } = req.params;
@@ -248,6 +249,7 @@ export const approveMonthlyReport = async (req, res) => {
 };
 
 
+// Download monthly report as a table-based PDF
 export const downloadMonthlyReport = async (req, res) => {
   try {
     const { id } = req.params;
@@ -271,7 +273,6 @@ export const downloadMonthlyReport = async (req, res) => {
       });
     }
 
-    // Suppliers can download only reports shared with them
     if (
       req.user.role === 'supplier' &&
       !report.sharedWithSuppliers.some(
@@ -294,130 +295,313 @@ export const downloadMonthlyReport = async (req, res) => {
 
     const monthName = monthNames[report.month - 1];
 
+    const doc = new PDFDocument({
+      size: 'A4',
+      margins: {
+        top: 45,
+        bottom: 45,
+        left: 50,
+        right: 50
+      },
+      bufferPages: true
+    });
+
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
       `attachment; filename=NutriSchool-${report.grade.gradeName}-${monthName}-${report.year}.pdf`
     );
 
-    const doc = new PDFDocument({
-      size: 'A4',
-      margin: 50
-    });
-
     doc.pipe(res);
 
+    const margin = 50;
+    const pageWidth = doc.page.width;
+    const tableWidth = pageWidth - margin * 2;
+
+    const green = '#176B45';
+    const borderColor = '#B8CDBF';
+
+    const formatDate = (date) =>
+      new Date(date).toLocaleDateString('en-GB', {
+        timeZone: 'UTC'
+      });
+
+    // Section heading
+    const drawHeading = (heading) => {
+      if (doc.y > 700) {
+        doc.addPage();
+      }
+
+      doc.moveDown(0.8);
+      doc.font('Helvetica-Bold')
+        .fontSize(13)
+        .fillColor(green)
+        .text(heading);
+
+      doc.moveDown(0.4);
+    };
+
+    // Table drawing helper
+    const drawTable = (headers, rows, widths) => {
+      const padding = 6;
+      const headerHeight = 28;
+
+      const drawHeader = () => {
+        const y = doc.y;
+        let x = margin;
+
+        headers.forEach((header, index) => {
+          doc.save();
+
+          doc.rect(x, y, widths[index], headerHeight)
+            .fillAndStroke(green, borderColor);
+
+          doc.restore();
+
+          doc.font('Helvetica-Bold')
+            .fontSize(8)
+            .fillColor('#FFFFFF')
+            .text(String(header), x + padding, y + 9, {
+              width: widths[index] - padding * 2
+            });
+
+          x += widths[index];
+        });
+
+        doc.y = y + headerHeight;
+      };
+
+      if (doc.y + headerHeight > doc.page.height - 50) {
+        doc.addPage();
+      }
+
+      drawHeader();
+
+      rows.forEach((row, rowIndex) => {
+        const cellHeights = row.map((cell, index) => {
+          doc.font('Helvetica').fontSize(8);
+
+          return doc.heightOfString(String(cell ?? 'N/A'), {
+            width: widths[index] - padding * 2
+          });
+        });
+
+        const rowHeight = Math.max(
+          28,
+          ...cellHeights.map(height => height + padding * 2)
+        );
+
+        if (doc.y + rowHeight > doc.page.height - 50) {
+          doc.addPage();
+          drawHeader();
+        }
+
+        const y = doc.y;
+        let x = margin;
+
+        row.forEach((cell, index) => {
+          const background =
+            rowIndex % 2 === 0 ? '#FFFFFF' : '#F3F7F4';
+
+          doc.save();
+
+          doc.rect(x, y, widths[index], rowHeight)
+            .fillAndStroke(background, borderColor);
+
+          doc.restore();
+
+          doc.font('Helvetica')
+            .fontSize(8)
+            .fillColor('#222222')
+            .text(String(cell ?? 'N/A'), x + padding, y + padding, {
+              width: widths[index] - padding * 2
+            });
+
+          x += widths[index];
+        });
+
+        doc.y = y + rowHeight;
+      });
+
+      doc.moveDown(0.5);
+    };
+
     // School information
-    doc.fontSize(20).text(
-      school?.schoolName || 'NutriSchool',
-      { align: 'center' }
-    );
+    doc.font('Helvetica-Bold')
+      .fontSize(19)
+      .fillColor(green)
+      .text(school?.schoolName || 'NutriSchool', {
+        align: 'center'
+      });
 
-    doc.fontSize(10).text(
-      school?.address || '',
-      { align: 'center' }
-    );
+    doc.moveDown(0.3);
 
-    doc.text(
-      `Telephone: ${school?.telephone || ''}`,
-      { align: 'center' }
-    );
+    doc.font('Helvetica')
+      .fontSize(9)
+      .fillColor('#444444')
+      .text(school?.address || '', {
+        align: 'center'
+      });
 
-    doc.moveDown();
-
-    doc.fontSize(16).text('MONTHLY MEAL REPORT', {
+    doc.text(`Telephone: ${school?.telephone || 'N/A'}`, {
       align: 'center'
     });
 
+    doc.moveDown(0.8);
+
+    doc.strokeColor(green)
+      .lineWidth(2)
+      .moveTo(margin, doc.y)
+      .lineTo(pageWidth - margin, doc.y)
+      .stroke();
+
+    doc.moveDown(1);
+
+    // Report title
+    doc.font('Helvetica-Bold')
+      .fontSize(17)
+      .fillColor(green)
+      .text('MONTHLY MEAL REPORT', {
+        align: 'center'
+      });
+
     doc.moveDown();
 
-    doc.fontSize(12);
-    doc.text(`Month: ${monthName} ${report.year}`);
+    doc.font('Helvetica')
+      .fontSize(10)
+      .fillColor('#222222');
+
+    doc.text(`Report Month: ${monthName} ${report.year}`);
     doc.text(`Grade: ${report.grade.gradeName}`);
-    doc.text(`Days School Held: ${report.daysSchoolHeld}`);
-    doc.moveDown();
 
-    // Monthly totals
-    doc.fontSize(14).text('Monthly Summary');
-    doc.moveDown(0.5);
+    // Monthly summary
+    drawHeading('Monthly Summary');
 
-    doc.fontSize(11);
-    doc.text(`Total Boys: ${report.totalBoys}`);
-    doc.text(`Total Girls: ${report.totalGirls}`);
-    doc.text(`Total Meals: ${report.totalMeals}`);
-
-    doc.moveDown();
-
-    // Daily records
-    doc.fontSize(14).text('Daily Meal Records');
-    doc.moveDown(0.5);
-
-    report.dailyRecords.forEach(record => {
-      if (doc.y > 720) {
-        doc.addPage();
-      }
-
-      const date = new Date(record.date).toLocaleDateString('en-GB', {
-        timeZone: 'UTC'
-      });
-
-      doc.fontSize(10).text(
-        `${date} | Boys: ${record.boysCount} | Girls: ${record.girlsCount} | Total: ${record.totalMeals} | School Day: ${record.schoolDay ? 'Yes' : 'No'}`
-      );
-    });
-
-    doc.moveDown();
-
-    // Daily menus
-    doc.fontSize(14).text('Daily Meal Menus');
-    doc.moveDown(0.5);
-
-    report.dailyMenus.forEach(menu => {
-      if (doc.y > 680) {
-        doc.addPage();
-      }
-
-      const date = new Date(menu.date).toLocaleDateString('en-GB', {
-        timeZone: 'UTC'
-      });
-
-      doc.fontSize(11).text(`Date: ${date}`);
-      doc.fontSize(10).text(`Rice: ${menu.rice || 'N/A'}`);
-      doc.text(`Vegetables: ${menu.vegetables.join(', ') || 'N/A'}`);
-      doc.text(`Meat/Fish/Egg: ${menu.meatOrFishOrEgg || 'N/A'}`);
-      doc.text(`Fruits: ${menu.fruits.join(', ') || 'N/A'}`);
-
-      if (menu.mealType === 'alternative') {
-        doc.text(
-          `Alternative Food: ${menu.alternativeFoodItems.join(', ')}`
-        );
-        doc.text(`Reason: ${menu.alternativeReason || 'N/A'}`);
-      }
-
-      doc.text(`Supplier: ${menu.supplierName || 'N/A'}`);
-      doc.moveDown();
-    });
-
-    // Principal review
-    if (doc.y > 680) {
-      doc.addPage();
-    }
-
-    doc.fontSize(14).text('Principal Review');
-    doc.moveDown(0.5);
-
-    doc.fontSize(11);
-    doc.text(`Status: ${report.status.toUpperCase()}`);
-    doc.text(`Reviewed By: ${report.reviewedBy?.name || 'Not reviewed'}`);
-    doc.text(`Review Comment: ${report.reviewComment || 'No comments'}`);
-
-    doc.moveDown();
-
-    doc.fontSize(9).text(
-      `Generated by: ${report.generatedBy?.name || 'N/A'}`
+    drawTable(
+      ['Description', 'Total', 'Description', 'Total'],
+      [
+        [
+          'Days School Held',
+          report.daysSchoolHeld,
+          'Total Boys',
+          report.totalBoys
+        ],
+        [
+          'Total Girls',
+          report.totalGirls,
+          'Total Meals',
+          report.totalMeals
+        ]
+      ],
+      [130, 117, 130, 118]
     );
 
-    doc.text(`Generated on: ${new Date(report.createdAt).toLocaleDateString()}`);
+    // Daily meal records
+    drawHeading('Daily Meal Records');
+
+    const recordRows = (report.dailyRecords || []).map(record => [
+      formatDate(record.date),
+      record.boysCount,
+      record.girlsCount,
+      record.totalMeals,
+      record.schoolDay ? 'Yes' : 'No'
+    ]);
+
+    drawTable(
+      ['Date', 'Boys', 'Girls', 'Total Meals', 'School Day'],
+      recordRows.length
+        ? recordRows
+        : [['No records', '-', '-', '-', '-']],
+      [115, 85, 85, 105, 105]
+    );
+
+    // Daily meal menus
+    drawHeading('Daily Meal Menus');
+
+    const menuRows = (report.dailyMenus || []).map(menu => {
+      const vegetables = Array.isArray(menu.vegetables)
+        ? menu.vegetables.join(', ')
+        : 'N/A';
+
+      const fruits = Array.isArray(menu.fruits)
+        ? menu.fruits.join(', ')
+        : 'N/A';
+
+      const alternativeFoods = Array.isArray(menu.alternativeFoodItems)
+        ? menu.alternativeFoodItems.join(', ')
+        : 'N/A';
+
+      let mealDetails =
+        `Rice: ${menu.rice || 'N/A'}\n` +
+        `Vegetables: ${vegetables}\n` +
+        `Meat/Fish/Egg: ${menu.meatOrFishOrEgg || 'N/A'}`;
+
+      if (menu.mealType === 'alternative') {
+        mealDetails +=
+          `\nAlternative Food: ${alternativeFoods}` +
+          `\nReason: ${menu.alternativeReason || 'N/A'}`;
+      }
+
+      return [
+        formatDate(menu.date),
+        mealDetails,
+        fruits,
+        menu.supplierName || 'N/A'
+      ];
+    });
+
+    drawTable(
+      ['Date', 'Meal Details', 'Fruits', 'Supplier'],
+      menuRows.length
+        ? menuRows
+        : [['No menus', '-', '-', '-']],
+      [75, 230, 85, 105]
+    );
+
+    // Principal review
+    drawHeading('Principal Review');
+
+    drawTable(
+      ['Description', 'Details'],
+      [
+        ['Approval Status', report.status.toUpperCase()],
+        ['Reviewed By', report.reviewedBy?.name || 'Not reviewed'],
+        ['Review Comment', report.reviewComment || 'No comments']
+      ],
+      [130, 365]
+    );
+
+    // Generation information
+    drawHeading('Report Information');
+
+    drawTable(
+      ['Description', 'Details'],
+      [
+        ['Generated By', report.generatedBy?.name || 'N/A'],
+        ['Generated On', formatDate(report.createdAt)]
+      ],
+      [130, 365]
+    );
+
+    // Page numbers
+    const pageRange = doc.bufferedPageRange();
+
+    for (let i = 0; i < pageRange.count; i++) {
+      doc.switchToPage(i);
+
+      doc.font('Helvetica')
+        .fontSize(8)
+        .fillColor('#666666')
+        .text(
+          `NutriSchool | ${monthName} ${report.year} | Page ${i + 1} of ${pageRange.count}`,
+          margin,
+          doc.page.height - 30,
+          {
+            width: tableWidth,
+            align: 'center'
+          }
+        );
+    }
 
     doc.end();
 
@@ -436,7 +620,7 @@ export const downloadMonthlyReport = async (req, res) => {
 };
 
 
-
+// Share monthly report with supplier
 export const shareMonthlyReport = async (req, res) => {
   try {
     const { id } = req.params;
