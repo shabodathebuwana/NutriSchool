@@ -298,8 +298,8 @@ export const downloadMonthlyReport = async (req, res) => {
     const doc = new PDFDocument({
       size: 'A4',
       margins: {
-        top: 45,
-        bottom: 45,
+        top: 35,
+        bottom: 40,
         left: 50,
         right: 50
       },
@@ -317,34 +317,42 @@ export const downloadMonthlyReport = async (req, res) => {
     const margin = 50;
     const pageWidth = doc.page.width;
     const tableWidth = pageWidth - margin * 2;
+    const bottomLimit = doc.page.height - 55;
 
     const green = '#176B45';
     const borderColor = '#B8CDBF';
 
     const formatDate = (date) =>
       new Date(date).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
         timeZone: 'UTC'
       });
 
     // Section heading
     const drawHeading = (heading) => {
-      if (doc.y > 700) {
+      if (doc.y + 35 > bottomLimit) {
         doc.addPage();
       }
 
-      doc.moveDown(0.8);
-      doc.font('Helvetica-Bold')
-        .fontSize(13)
-        .fillColor(green)
-        .text(heading);
+      doc.moveDown(0.35);
 
-      doc.moveDown(0.4);
+      doc.font('Helvetica-Bold')
+        .fontSize(12)
+        .fillColor(green)
+        .text(heading, margin, doc.y, {
+          width: tableWidth,
+          align: 'left'
+        });
+
+      doc.moveDown(0.25);
     };
 
     // Table drawing helper
     const drawTable = (headers, rows, widths) => {
-      const padding = 6;
-      const headerHeight = 28;
+      const padding = 4;
+      const headerHeight = 24;
 
       const drawHeader = () => {
         const y = doc.y;
@@ -361,7 +369,7 @@ export const downloadMonthlyReport = async (req, res) => {
           doc.font('Helvetica-Bold')
             .fontSize(8)
             .fillColor('#FFFFFF')
-            .text(String(header), x + padding, y + 9, {
+            .text(String(header), x + padding, y + 7, {
               width: widths[index] - padding * 2
             });
 
@@ -371,7 +379,7 @@ export const downloadMonthlyReport = async (req, res) => {
         doc.y = y + headerHeight;
       };
 
-      if (doc.y + headerHeight > doc.page.height - 50) {
+      if (doc.y + headerHeight > bottomLimit) {
         doc.addPage();
       }
 
@@ -387,11 +395,11 @@ export const downloadMonthlyReport = async (req, res) => {
         });
 
         const rowHeight = Math.max(
-          28,
+          24,
           ...cellHeights.map(height => height + padding * 2)
         );
 
-        if (doc.y + rowHeight > doc.page.height - 50) {
+        if (doc.y + rowHeight > bottomLimit) {
           doc.addPage();
           drawHeader();
         }
@@ -423,18 +431,18 @@ export const downloadMonthlyReport = async (req, res) => {
         doc.y = y + rowHeight;
       });
 
-      doc.moveDown(0.5);
+      doc.moveDown(0.25);
     };
 
     // School information
     doc.font('Helvetica-Bold')
-      .fontSize(19)
+      .fontSize(18)
       .fillColor(green)
       .text(school?.schoolName || 'NutriSchool', {
         align: 'center'
       });
 
-    doc.moveDown(0.3);
+    doc.moveDown(0.2);
 
     doc.font('Helvetica')
       .fontSize(9)
@@ -447,7 +455,7 @@ export const downloadMonthlyReport = async (req, res) => {
       align: 'center'
     });
 
-    doc.moveDown(0.8);
+    doc.moveDown(0.5);
 
     doc.strokeColor(green)
       .lineWidth(2)
@@ -455,20 +463,20 @@ export const downloadMonthlyReport = async (req, res) => {
       .lineTo(pageWidth - margin, doc.y)
       .stroke();
 
-    doc.moveDown(1);
+    doc.moveDown(0.6);
 
     // Report title
     doc.font('Helvetica-Bold')
-      .fontSize(17)
+      .fontSize(16)
       .fillColor(green)
       .text('MONTHLY MEAL REPORT', {
         align: 'center'
       });
 
-    doc.moveDown();
+    doc.moveDown(0.5);
 
     doc.font('Helvetica')
-      .fontSize(10)
+      .fontSize(9)
       .fillColor('#222222');
 
     doc.text(`Report Month: ${monthName} ${report.year}`);
@@ -583,24 +591,30 @@ export const downloadMonthlyReport = async (req, res) => {
       [130, 365]
     );
 
-    // Page numbers
+    // Add page numbers without creating extra pages
     const pageRange = doc.bufferedPageRange();
 
     for (let i = 0; i < pageRange.count; i++) {
       doc.switchToPage(i);
 
+      doc.save();
+
       doc.font('Helvetica')
         .fontSize(8)
-        .fillColor('#666666')
-        .text(
-          `NutriSchool | ${monthName} ${report.year} | Page ${i + 1} of ${pageRange.count}`,
-          margin,
-          doc.page.height - 30,
-          {
-            width: tableWidth,
-            align: 'center'
-          }
-        );
+        .fillColor('#666666');
+
+      doc.text(
+        `NutriSchool | ${monthName} ${report.year} | Page ${i + 1} of ${pageRange.count}`,
+        margin,
+        doc.page.height - 30,
+        {
+          width: tableWidth,
+          align: 'center',
+          lineBreak: false
+        }
+      );
+
+      doc.restore();
     }
 
     doc.end();
