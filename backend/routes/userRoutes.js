@@ -16,11 +16,11 @@ import {
 
 const router = express.Router();
 
-// Admin and Principal can view active suppliers
+// Admin, Principal and Teachers can view active suppliers
 router.get(
   '/suppliers',
   requireAuth,
-  requireRole('admin', 'principal'),
+  requireRole('admin', 'principal', 'teacher'),
   getActiveSuppliers
 );
 
