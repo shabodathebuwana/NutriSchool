@@ -216,14 +216,15 @@ export const updateUserStatus = async (req, res) => {
     });
   }
 };
-// GET ACTIVE SUPPLIERS FOR MEAL MENU
+
+// GET ACTIVE SUPPLIERS FOR MEAL MENU AND MONTHLY REPORT SHARING
 export const getActiveSuppliers = async (req, res) => {
   try {
     const suppliers = await User.find({
       role: 'supplier',
       isActive: true,
     })
-      .select('name')
+      .select('name role isActive')
       .sort({ name: 1 });
 
     return res.status(200).json({
